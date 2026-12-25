@@ -31,7 +31,7 @@ jobs:
         run: uv run pre-commit run --all-files --hook-stage manual
 
       - name: Run QA checks
-        run: uv run poe qa
+        run: make qa
 
       - name: Generate coverage badge
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
