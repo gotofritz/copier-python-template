@@ -12,7 +12,7 @@
 ## 🎁 Features
 
 - 📦 **Modern Python packaging** using [UV](https://github.com/astral-sh/uv) for lightning-fast dependency management
-- ⚡️ **Streamlined task execution** with [poethepoet](https://poethepoet.natn.io/)
+- ⚡️ **Streamlined task execution** with `make`: `make help` lists every target
 - ✍️ **Code formatting and linting** with [Ruff](https://github.com/charliermarsh/ruff)
 - 🔍 **Type checking** with [ty](https://docs.astral.sh/ty/)
 - 🛡️ **Quality gates** with [Pre-commit](https://pre-commit.com/) hooks
@@ -39,10 +39,10 @@
    cd {{ project_name }}
    ```
 
-2. **Install dependencies:**
+2. **Install the dependencies and the git hooks** (checks run on commit; the full `make qa` runs on push):
 
    ```sh
-   uv sync
+   make setup
    ```
 
 3. **Activate the virtual environment:**
@@ -57,22 +57,16 @@
 
 ### Development Setup
 
-1. **Install pre-commit hooks** (checks run on commit; the full `poe qa` runs on push):
+1. **Run the test suite:**
 
    ```sh
-   uv run pre-commit install
+   make test
    ```
 
-2. **Run the test suite:**
+2. **Run everything that must pass before a pull request:**
 
    ```sh
-   poe test
-   ```
-
-3. **Run linting and tests:**
-
-   ```sh
-   poe qa
+   make qa
    ```
 
 {%- if cli %}
@@ -116,20 +110,25 @@ Commands:
 This project uses various tools for development. Here are the most common commands:
 
 ```sh
-# Install dependencies
-uv sync
+# List every target
+make help
 
-# Run tests with coverage
-poe test
+# Install the dependencies and the git hooks
+make setup
 
-# open the code coverage in a web browser
-poe coverage
+# Run the tests, or only some of them
+make test
+make test ARGS="-k config"
 
-# Format code with ruff
-poe lint-fix
+# Run the tests with coverage, then open the report in a web browser
+make test-cov
+make coverage-html
 
-# Run linting and tests
-poe qa
+# Fix and format the code with ruff
+make lint-fix
+
+# Run linting, type checking and tests with coverage
+make qa
 
 # Run pre-commit on all files
 uv run pre-commit run --all-files
@@ -146,6 +145,8 @@ uv run pre-commit run --all-files
 │   └── ...                # Other modules
 ├── tests/                 # Test suite
 ├── .github/workflows/     # CI
+├── Makefile               # This project's settings and targets
+├── mk/                    # Makefiles shared with other projects
 ├── pyproject.toml         # Project configuration
 └── README.md              # This file
 ```
@@ -161,7 +162,7 @@ uv run pre-commit run --all-files
 2. **Make your changes** and ensure tests pass:
 
    ```sh
-   uv run pytest
+   make test
    ```
 
 {%- if with_conventional_commits %}
@@ -198,7 +199,7 @@ Run the full test suite:
 
 ```sh
 # Run all tests
-poe test
+make test
 ```
 
 ## 📝 Contributing

@@ -42,7 +42,6 @@ dev = [
   "commitizen>=4.4.1,<5",
   {%- endif %}
   "faker>=30,<31",
-  "poethepoet>=0.37,<1",
   "polyfactory>=2,<3",
   "pre-commit>=4,<5",
   "pytest>=9,<10",
@@ -67,9 +66,6 @@ update_changelog_on_bump = true
 version_provider = "pep621"
 {%- endif %}
 
-[tool.poe]
-include = [".poe.toml"]
-
 [tool.ty.environment]
 python-version = "{{ python_version }}"
 
@@ -82,11 +78,6 @@ testpaths = [
   "tests"
 ]
 addopts = [
-  "--cov={{ package_name }}/",
-  "--cov-report=term",
-  "--cov-report=html:coverage/html",
-  "--cov-report=xml:coverage/coverage.xml",
-  "--junitxml=coverage/junit/test-results.xml",
   "--color=yes"
 ]
 

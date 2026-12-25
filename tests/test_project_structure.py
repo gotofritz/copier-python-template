@@ -1,3 +1,4 @@
+import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -54,8 +55,7 @@ def test_defaults(root_path: str, tmp_path: Path, common_data: dict[str, str]) -
     assert "update_changelog_on_bump = true" in content
     assert 'version_provider = "pep621"' in content
 
-    # Check that poe and ty are configured
-    assert "[tool.poe]" in content
+    # Check that ty is configured
     assert "[tool.ty.environment]" in content
     assert "mypy" not in content
 
@@ -132,3 +132,66 @@ def test_with_cli(root_path: str, tmp_path: Path, common_data: dict[str, str]) -
 
     # Check for project scripts section
     assert "[project.scripts]" in content
+
+
+def test_makefiles(root_path: str, tmp_path: Path, common_data: dict[str, str]) -> None:
+    """A generated project runs its checks through the shared makefiles."""
+    destination_path = tmp_path / "generated_project"
+    run_copy(
+        root_path,
+        destination_path,
+        data=common_data,
+        vcs_ref="HEAD",
+        defaults=True,
+        skip_tasks=True,
+        unsafe=True,
+    )
+
+    # The shared makefiles arrive as plain files, the same as this repository's own
+    for name in ("common.mk", "python.mk"):
+        generated = destination_path / "mk" / name
+        assert generated.is_file()
+        assert not generated.is_symlink()
+        assert not generated.parent.is_symlink()
+        assert generated.read_text() == (Path(root_path) / "mk" / name).read_text()
+
+    # make qa checks the package and its tests
+    dry_run = subprocess.run(
+        ["make", "--dry-run", "qa"],
+        cwd=destination_path,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    assert "ruff check test_project tests" in dry_run
+    assert "ruff format --check test_project tests" in dry_run
+    assert "ty check test_project tests" in dry_run
+    assert "--cov=test_project " in dry_run
+    assert "--cov-fail-under=95" in dry_run
+
+    # poethepoet is gone
+    assert not (destination_path / ".poe.toml").exists()
+    for path in destination_path.rglob("*"):
+        if path.is_file():
+            assert "poe" not in path.read_text(), path
+
+
+def test_update_keeps_makefiles(
+    root_path: str, tmp_path: Path, common_data: dict[str, str]
+) -> None:
+    """Copying again leaves the shared makefiles alone: frip updates them."""
+    destination_path = tmp_path / "generated_project"
+    for _ in range(2):
+        run_copy(
+            root_path,
+            destination_path,
+            data=common_data,
+            vcs_ref="HEAD",
+            defaults=True,
+            skip_tasks=True,
+            unsafe=True,
+            overwrite=True,
+        )
+        with (destination_path / "mk" / "python.mk").open("a") as makefile:
+            makefile.write("# newer version\n")
+    assert (destination_path / "mk" / "python.mk").read_text().count("# newer version\n") == 2

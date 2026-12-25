@@ -59,5 +59,8 @@ cli:
   help: Do you want to include a CLI entrypoint?
 
 _subdirectory: template
+# Once a project has them, frip keeps its shared makefiles up to date, not copier
+_skip_if_exists:
+  - mk/*.mk
 _jinja_extensions:
   - jinja2_time.TimeExtension

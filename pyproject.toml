@@ -24,7 +24,6 @@ dev = [
   "commitizen>=4.4.1,<5",
   "jinja2-time>=0.2,<1",
   "jinja2~=3.1",
-  "poethepoet>=0.37,<1",
   "pre-commit>=4.0.0,<5",
   "pytest>=9",
   "pytest-cov>=6.0.0,<7",
@@ -36,9 +35,6 @@ dev = [
 [tool.uv]
 package = false
 required-version = ">=0.8.4"
-
-[tool.poe]
-include = [".poe.toml"]
 
 [tool.ty.src]
 exclude = ["template/"]
@@ -52,11 +48,6 @@ version_provider = "pep621"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = [
-  "--cov=.",
-  "--cov-report=term",
-  "--cov-report=html:coverage/html",
-  "--cov-report=xml:coverage/coverage.xml",
-  "--junitxml=coverage/junit/test-results.xml",
   "--color=yes"
 ]
 
