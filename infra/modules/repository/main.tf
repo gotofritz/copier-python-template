@@ -46,8 +46,9 @@ resource "github_repository" "this" {
     prevent_destroy = true
 
     # Never changed from here: a plan must not make a repository public or
-    # private, or take its Pages site down.
-    ignore_changes = [visibility, pages]
+    # private, or take its Pages site down. GitHub uses a template only to
+    # create a repository, so the one it came from is not a change to make.
+    ignore_changes = [visibility, pages, template]
 
     precondition {
       condition     = data.github_repository.current.visibility == "public"
