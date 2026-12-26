@@ -1,0 +1,61 @@
+name: Audit Python
+
+# Looks up the locked dependencies of every Python project of the repository in
+# the list of known vulnerabilities, with each project's `make audit`
+# (mk/python.mk). Weekly too, because a vulnerability can be published while
+# nothing changes here.
+#
+# This file is a unit that frip shares between repositories,
+# github/audit-python: it names none of them.
+on:
+  push:
+    branches: [main]
+  # No filter on paths: a workflow that one skips never reports, and a required
+  # check would wait for it for ever.
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1" # Mondays 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  audit:
+    # The name is the check a repository can require in infra/main.tf.
+    name: Python audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.7"
+          enable-cache: false
+
+      - name: Audit every project
+        run: |
+          found=0
+          failed=0
+          while IFS= read -r file; do
+            found=1
+            dir="$(dirname "$file")"
+            echo "== $dir"
+            if ! make -C "$dir" audit < /dev/null; then
+              echo "::error::make audit failed in $dir"
+              failed=1
+            fi
+          done < <(git ls-files ':(glob)**/uv.lock')
+          if [ "$found" = 0 ]; then
+            echo "::error::no uv.lock in this repository: nothing was audited"
+            exit 1
+          fi
+          exit "$failed"
