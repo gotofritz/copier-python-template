@@ -50,7 +50,7 @@ variable "default_branch" {
 }
 
 variable "required_checks" {
-  description = "The check runs a pull request into the default branch waits for, by name. They come from GitHub Actions."
+  description = "The check runs a pull request into the default branch waits for, by name, besides the shared check of its title. They come from GitHub Actions."
   type        = list(string)
   default     = []
 }

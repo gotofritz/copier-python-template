@@ -12,7 +12,8 @@ not on GitHub.
 The house rules are in `modules/repository/`:
 
 - `main` is the default branch, and changes only through a pull request whose
-  checks pass
+  checks pass: those in `main.tf`, and `Conventional Commit title` where
+  `.github/workflows/pr-title.yml` has that job
 - squash merges only, and a branch is deleted once merged
 - no `claude/…` branches: creating one or pushing to one is refused, deleting
   one is allowed
@@ -25,8 +26,8 @@ from here, and neither is GitHub Pages.
 ## Apply
 
 The `Terraform` workflow (`.github/workflows/terraform.yml`) does it: a pull
-request that changes `infra/` gets a plan in its run summary, and the merge to
-`main` applies it.
+request that changes `infra/` or `pr-title.yml` gets a plan in its run summary,
+and the merge to `main` applies it.
 
 ### One-time setup
 
