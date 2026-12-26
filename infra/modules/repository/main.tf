@@ -3,6 +3,16 @@
 # changed only through a pull request whose checks pass, with linear
 # history; and no claude/ branches.
 
+locals {
+  # Pull requests are squash-merged, so the title becomes the commit: every
+  # repository with the shared check of titles (pr-title.yml) waits for it. Its
+  # job is looked up by name, since a check that never reports blocks every
+  # pull request.
+  title_check     = "Conventional Commit title"
+  has_title_check = can(regex("(?m)^ +name: ${local.title_check}\\s*$", file("${path.root}/../.github/workflows/pr-title.yml")))
+  required_checks = setunion(var.required_checks, local.has_title_check ? [local.title_check] : [])
+}
+
 # As it is on GitHub now, for the check on its visibility below.
 data "github_repository" "current" {
   name = var.name
@@ -90,7 +100,7 @@ resource "github_repository_ruleset" "default_branch" {
     }
 
     dynamic "required_status_checks" {
-      for_each = length(var.required_checks) == 0 ? [] : [var.required_checks]
+      for_each = length(local.required_checks) == 0 ? [] : [local.required_checks]
 
       content {
         strict_required_status_checks_policy = true

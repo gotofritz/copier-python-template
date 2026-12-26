@@ -2,6 +2,7 @@ name: Terraform
 
 # infra/ is the repository's settings on GitHub. A pull request that
 # changes it gets a plan; the merge to main applies it. Nothing else applies it.
+# The settings require the check in pr-title.yml, so a change there counts too.
 #
 # Setup the workflow needs (infra/README.md has the steps):
 #   secrets   TF_GITHUB_TOKEN  fine-grained token, Administration read/write on
@@ -11,10 +12,10 @@ name: Terraform
 #             execution mode)
 on:
   pull_request:
-    paths: ["infra/**", ".github/workflows/terraform.yml"]
+    paths: ["infra/**", ".github/workflows/terraform.yml", ".github/workflows/pr-title.yml"]
   push:
     branches: [main]
-    paths: ["infra/**", ".github/workflows/terraform.yml"]
+    paths: ["infra/**", ".github/workflows/terraform.yml", ".github/workflows/pr-title.yml"]
 
 permissions:
   contents: read
