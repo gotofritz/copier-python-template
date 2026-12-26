@@ -1,0 +1,9 @@
+# Provider downloads and local state files. The real state is in HCP Terraform;
+# these only appear if someone runs with a local backend.
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+*.tfvars
+!example.tfvars
