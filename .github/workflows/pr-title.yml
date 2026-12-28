@@ -1,8 +1,8 @@
 name: PR title
 
 # Pull requests are squash-merged, so the title becomes the commit on main.
-# Commit hooks never see it, so this checks that it is a Conventional Commit,
-# again whenever it is edited.
+# Commit hooks never see it, so this checks that it is a Conventional Commit of
+# at most 72 characters, again whenever it is edited.
 #
 # This file is a unit that frip shares between repositories, github/pr-title:
 # it names none of them.
@@ -35,4 +35,7 @@ jobs:
       - name: Check the title with commitizen
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
-        run: uvx --from "commitizen==4.20.1" cz check --message "$PR_TITLE"
+          # Nobody here writes Dependabot's titles, so their length is free: 0
+          # is no limit.
+          MAX_LENGTH: ${{ github.event.pull_request.user.login == 'dependabot[bot]' && '0' || '72' }}
+        run: uvx --from "commitizen==4.20.1" cz check --message-length-limit "$MAX_LENGTH" --message "$PR_TITLE"
