@@ -1,5 +1,6 @@
-# Shared by every repository. Managed by frip: change it here and run
-# `frip adopt make common`, or keep a repository's own targets in its Makefile.
+# Shared by every repository. Managed by frip: change it only in a pull request
+# of its own, then run `frip adopt make common --pr`. A repository's own targets
+# go in its Makefile.
 
 .PHONY: help test-hooks
 
