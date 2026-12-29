@@ -33,8 +33,5 @@ Easy to break, and not obvious from any one file:
 
 - A change to what a project gets needs a test that makes one, in
   `tests/test_project_structure.py`. Update `README.md` when a question or a feature changes.
-- frip manages `mk/`, `infra/` except `main.tf` and `imports.tf`, and the workflows
-  `audit-python.yml`, `pr-title.yml` and `terraform.yml`: don't edit them here. This
-  repository's own make targets go in `Makefile`.
 - The repository's settings are in `infra/main.tf` (Terraform): change them there, not on
   GitHub. A PR that touches it gets a plan, and the merge to `main` applies it.
