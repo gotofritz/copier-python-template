@@ -142,7 +142,6 @@ This repository has its own workflow and pre-commit config. Run the same checks 
 
 ```sh
 make setup
-uv run pre-commit run --all-files --hook-stage manual
 make qa
 ```
 

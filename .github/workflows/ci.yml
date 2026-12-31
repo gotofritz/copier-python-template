@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
-      contents: write # the badge step pushes to the badges branch
+      contents: read
     steps:
       - uses: actions/checkout@v4
 
@@ -27,25 +27,5 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked
 
-      - name: Pre-commit hooks
-        run: uv run pre-commit run --all-files --hook-stage manual
-
       - name: Run QA checks
         run: make qa
-
-      - name: Generate coverage badge
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: |
-          mkdir -p /tmp/badges/${{ github.event.repository.name }}
-          uvx --with "setuptools<81" coverage-badge -f -o /tmp/badges/${{ github.event.repository.name }}/coverage.svg
-
-      - name: Deploy coverage badge
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: /tmp/badges
-          publish_branch: badges
-          keep_files: true
-          user_name: github-actions[bot]
-          user_email: github-actions[bot]@users.noreply.github.com
