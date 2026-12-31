@@ -1,0 +1,61 @@
+name: Release
+
+# Publishes the version that a merged `make release` pull request carries: it
+# tags the commit and takes the text from CHANGELOG.md. It does nothing for a
+# version that has its release already, and in a repository that never ran
+# `make release`.
+#
+# This file and .github/scripts/release-python.sh are a unit that frip shares
+# between repositories, github/release-python: they name none of them. It needs
+# a workflow called CI, such as github/ci-python.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions: {}
+
+# One at a time, so that two merges in a row do not publish the same version.
+concurrency:
+  group: release-python
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Publish a new version
+    # Only a push: a pull request from a fork can have a branch called main too.
+    if: >-
+      github.event.workflow_run.conclusion == 'success'
+      && github.event.workflow_run.event == 'push'
+      && github.event.workflow_run.head_branch == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      # A repository with two languages has two workflows called CI. Each starts
+      # this when it ends, and only the last one goes on.
+      - name: Look at the commit's runs of CI
+        id: runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          passed="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$COMMIT&event=push&per_page=100" \
+            --jq '[.workflow_runs[] | select(.name == "CI") | .conclusion == "success"] | all')"
+          echo "passed=$passed" | tee -a "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.runs.outputs.passed == 'true'
+        with:
+          # The commit that CI passed for, not the newest one.
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+
+      - name: Publish the versions that have no release
+        if: steps.runs.outputs.passed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ github.event.workflow_run.head_sha }}
+        run: .github/scripts/release-python.sh "$COMMIT"
