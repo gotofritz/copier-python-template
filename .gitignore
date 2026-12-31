@@ -38,7 +38,6 @@ xcuserdata/
 # frip:end tooling/gitignore
 
 # Coverage.py
-htmlcov/
 reports/
 
 # cruft
@@ -52,54 +51,23 @@ reports/
 *.zip*
 data/
 
-# direnv
-.envrc
-
-# dotenv
-.env
-
-# Hypothesis
-.hypothesis/
-
 # Jupyter
 *.ipynb
 .ipynb_checkpoints/
 notebooks/
 
-# macOS
-.DS_Store
-
 # mypy (legacy)
 .dmypy.json
 .mypy_cache/
 
-# Node.js
-node_modules/
-
 # uv
-.venv/
 dist/
-
-# PyCharm
-.idea/
 
 # pyenv
 .python-version
 
 # pytest
-.pytest_cache/
-.coverage
 coverage/
-
-# Python
-__pycache__/
-*.py[cdo]
-
-# Ruff
-.ruff_cache/
-
-# Terraform
-.terraform/
 
 # VS Code
 /.vscode/*
