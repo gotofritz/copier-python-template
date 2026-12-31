@@ -1,0 +1,161 @@
+name: CI
+
+# Runs `make qa` in every folder with a uv.lock, and `make e2e`, the browser tests,
+# in those whose Makefile has that target. uv installs the Python each project asks for.
+#
+# This file is a unit that frip shares between repositories, github/ci-python: it
+# names none of them. A repository adds a check to `qa` in its Makefile. Two
+# scripts of its own change the rest, and it can do without both:
+#   .github/scripts/ci-setup.sh      installs what the checks need
+#   .github/scripts/code-changed.sh  <base commit> python: prints code=false when
+#                                    a pull request changes nothing they read
+# The releases and the retries look for a workflow called CI.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Not by the workflow's name: a repository with two languages has two called CI.
+concurrency:
+  group: ci-python-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  plan:
+    name: Plan the Python checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.code.outputs.code }}
+      browser: ${{ steps.projects.outputs.browser }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2 # a pull request is checked out merged: HEAD^1 is main
+          persist-credentials: false
+
+      - name: Look for changes the checks read
+        id: code
+        run: |
+          code=code=true
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && [ -f .github/scripts/code-changed.sh ]; then
+            code="$(bash .github/scripts/code-changed.sh "$(git rev-parse HEAD^1)" python)"
+          fi
+          case "$code" in
+            code=true | code=false) echo "$code" | tee -a "$GITHUB_OUTPUT" ;;
+            *) echo "::error::code-changed.sh printed '$code', not code=true or code=false"; exit 1 ;;
+          esac
+
+      - name: Find the projects
+        id: projects
+        run: |
+          first="$(git ls-files ':(glob)**/uv.lock' | head -n 1)"
+          if [ -z "$first" ]; then
+            echo "::error::no uv.lock in this repository: nothing was checked"
+            exit 1
+          fi
+          browser=false
+          while IFS= read -r file; do
+            if grep -qE '^e2e:' "$(dirname "$file")/Makefile"; then browser=true; fi
+          done < <(git ls-files ':(glob)**/uv.lock')
+          echo "browser=$browser" | tee -a "$GITHUB_OUTPUT"
+
+  qa:
+    name: make qa (Python)
+    needs: plan
+    if: needs.plan.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.7"
+          enable-cache: true
+
+      - name: Install OpenSpec
+        if: hashFiles('openspec/**') != ''
+        run: npm install -g @fission-ai/openspec@2.4.1
+
+      - name: Install what the repository needs
+        if: hashFiles('.github/scripts/ci-setup.sh') != ''
+        run: bash .github/scripts/ci-setup.sh
+
+      - name: Check every project
+        run: |
+          while IFS= read -r file; do
+            dir="$(dirname "$file")"
+            echo "== $dir"
+            (cd "$dir" && uv sync --locked --all-groups < /dev/null)
+            make -C "$dir" qa < /dev/null
+          done < <(git ls-files ':(glob)**/uv.lock')
+
+      - name: No file changed
+        run: git diff --exit-code
+
+  browser:
+    name: Browser tests
+    needs: plan
+    if: needs.plan.outputs.code == 'true' && needs.plan.outputs.browser == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.7"
+          enable-cache: true
+
+      - name: Install what the repository needs
+        if: hashFiles('.github/scripts/ci-setup.sh') != ''
+        run: bash .github/scripts/ci-setup.sh
+
+      - name: Run the browser tests of every project
+        run: |
+          while IFS= read -r file; do
+            dir="$(dirname "$file")"
+            echo "== $dir"
+            if ! grep -qE '^e2e:' "$dir/Makefile"; then continue; fi
+            (cd "$dir" && uv sync --locked --all-groups < /dev/null)
+            (cd "$dir" && uv run playwright install --only-shell chromium < /dev/null)
+            make -C "$dir" e2e ARGS="--screenshot only-on-failure" < /dev/null
+          done < <(git ls-files ':(glob)**/uv.lock')
+
+      - name: Keep the screenshots of a failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-tests
+          path: "**/test-results/"
+          if-no-files-found: ignore
+
+  # The check that main waits for: github/settings requires it by this name.
+  passed:
+    name: Python checks
+    needs: [plan, qa, browser]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every job passed or was skipped
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for result in $RESULTS; do
+            case "$result" in
+              success | skipped) ;;
+              *) exit 1 ;;
+            esac
+          done

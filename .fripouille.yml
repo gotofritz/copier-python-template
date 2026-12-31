@@ -16,3 +16,6 @@ synced:
     agents/python: {version: 1, path: .agents/rules/python.md}
     agents/tdd: {version: 1, path: .agents/rules/tdd.md}
     agents/troglodyte: {version: 1, path: .agents/skills/troglodyte/SKILL.md}
+    github/ci-python: {version: 1, path: .github/workflows/ci-python.yml}
+    github/pr-template: {version: 1, path: .github/PULL_REQUEST_TEMPLATE.md}
+    github/release-python: {version: 1, path: .github/workflows/release-python.yml}
