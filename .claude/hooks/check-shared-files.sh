@@ -104,6 +104,8 @@ remind() {
     tooling/browser-extension) own="This repository's own rules go in its eslint.config.js, and its own test settings in its vitest.config.ts: they import the shared ones." ;;
     tooling/swift-format) own="The file is the same in every Swift repository. An exception goes in the code, as // swift-format-ignore with a reason." ;;
     tooling/*) own="An exception goes in the code, such as //nolint with a reason in Go." ;;
+    docs/contributing) own="The text is the same in every repository. How to set this one up and work on it goes in docs/developer-guide.md." ;;
+    docs/license) own="Changing it changes the terms that others get the code under." ;;
     github/ci-*) own="What only this repository needs to be checked goes in a target that make qa depends on, and a program the checks need in .github/scripts/ci-setup.sh." ;;
     github/pr-template) own="The template is the same in every repository." ;;
     github/*) own="What only this repository needs goes in another workflow." ;;
