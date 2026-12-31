@@ -15,7 +15,8 @@ A [Copier](https://github.com/copier-org/copier) template for Python projects.
 ```
 copier.yml      the questions, and Copier's settings
 template/       what a new project gets; *.jinja files are rendered
-template/mk     a link to mk/, so a new project starts with the shared make targets
+template/mk     a link to mk/, so a new project starts with the shared make targets; the CI
+                workflow and the pull request template in template/.github are links too
 tests/          make a project from the template, and check it
 ```
 
@@ -24,8 +25,8 @@ Easy to break, and not obvious from any one file:
 - **`template/` is not valid Python** until Copier has rendered it, so `ruff`, `ty` and the
   coverage look at `tests/` only.
 - **Folder and file names in `template/` hold Jinja too**, such as `{% if cli %}cli{% endif %}`.
-- **frip keeps `mk/*.mk` up to date in a project that has them**, not Copier: they are in
-  `_skip_if_exists`.
+- **frip keeps the shared files (`mk/*.mk`, `ci-python.yml`, the pull request template) up to
+  date in a project that has them**, not Copier: they are in `_skip_if_exists`.
 - **The Python rules are about this repository's tests.** A new project has its own Python
   version, from `copier.yml`.
 

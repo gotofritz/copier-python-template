@@ -11,8 +11,6 @@ module "copier-python-template" {
   has_projects = true
 
   # The checks a pull request waits for, by job name, besides those of the shared
-  # workflows, which the module adds. "Python checks" is named until ci-python.yml is on main.
-  required_checks = [
-    "Python checks",
-  ]
+  # workflows, such as pr-title.yml and ci-python.yml, which the module adds.
+  required_checks = []
 }

@@ -169,6 +169,8 @@ def test_makefiles(root_path: str, tmp_path: Path, common_data: dict[str, str]) 
     assert "--cov=test_project " in dry_run
     assert "--cov-fail-under=95" in dry_run
 
+    assert "pre-commit run --all-files" in dry_run
+
     # poethepoet is gone
     assert not (destination_path / ".poe.toml").exists()
     for path in destination_path.rglob("*"):
@@ -195,3 +197,34 @@ def test_update_keeps_makefiles(
         with (destination_path / "mk" / "python.mk").open("a") as makefile:
             makefile.write("# newer version\n")
     assert (destination_path / "mk" / "python.mk").read_text().count("# newer version\n") == 2
+
+
+def test_shared_github_files(root_path: str, tmp_path: Path, common_data: dict[str, str]) -> None:
+    """A new project has the shared CI and template, and copying again keeps its own."""
+    destination_path = tmp_path / "generated_project"
+    names = (".github/workflows/ci-python.yml", ".github/PULL_REQUEST_TEMPLATE.md")
+    for copy in range(2):
+        run_copy(
+            root_path,
+            destination_path,
+            data=common_data,
+            vcs_ref="HEAD",
+            defaults=True,
+            skip_tasks=True,
+            unsafe=True,
+            overwrite=True,
+        )
+        for name in names:
+            generated = destination_path / name
+            assert generated.is_file()
+            assert not generated.is_symlink()
+            expected = (Path(root_path) / name).read_text() + "# newer version\n" * copy
+            assert generated.read_text() == expected
+            with generated.open("a") as file:
+                file.write("# newer version\n")
+
+    # The badges show that workflow, and the coverage the Makefile asks for
+    readme = (destination_path / "README.md").read_text()
+    assert "actions/workflows/ci-python.yml/badge.svg" in readme
+    assert "gotofritz%2Ftest-project%2Fmain%2FMakefile" in readme
+    assert "COVERAGE_MIN := 95" in (destination_path / "Makefile").read_text()
