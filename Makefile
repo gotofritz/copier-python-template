@@ -6,3 +6,10 @@ COVERAGE_MIN := 90
 
 include mk/common.mk
 include mk/python.mk
+
+.PHONY: hooks
+
+qa: hooks
+
+hooks: ## Run the pre-commit hooks on every file
+	uv run pre-commit run --all-files --hook-stage manual
