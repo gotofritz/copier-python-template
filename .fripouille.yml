@@ -4,7 +4,7 @@ components:
   .: {function: unknown}
 synced:
   .:
-    make/python: {version: 1, path: mk/python.mk}
+    make/python: {version: 2, path: mk/python.mk}
     make/common: {version: 3, path: mk/common.mk}
     github/settings: {version: 4, path: infra/modules/repository/main.tf}
     github/pr-title: {version: 2, path: .github/workflows/pr-title.yml}
