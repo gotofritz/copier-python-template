@@ -1,3 +1,42 @@
+# frip:begin tooling/gitignore
+# macOS and editors
+.DS_Store
+.idea/
+*.swp
+# Secrets and local settings
+.env
+.envrc
+.claude/settings.local.json
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+.coverage.*
+htmlcov/
+badge-out/
+# JavaScript
+node_modules/
+*.tsbuildinfo
+.eslintcache
+# Go
+*.coverprofile
+go.work
+go.work.sum
+# Swift
+.build/
+.swiftpm/
+xcuserdata/
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+# frip:end tooling/gitignore
+
 # Coverage.py
 htmlcov/
 reports/

@@ -1,0 +1,27 @@
+version: 2
+updates:
+  # frip:begin tooling/dependabot
+  - package-ecosystem: pre-commit
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      pre-commit-minor-patch:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: https://github.com/pre-commit/pre-commit-hooks
+      - dependency-name: https://github.com/pre-commit/pygrep-hooks
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      uv-minor-patch:
+        update-types: [minor, patch]
+  # frip:end tooling/dependabot

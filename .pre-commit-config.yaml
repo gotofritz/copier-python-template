@@ -5,6 +5,36 @@ fail_fast: true
 # Shared rules, skills and hooks, managed by frip: change them where they start.
 exclude: ^(\.agents/|\.claude/(hooks|skills)/)
 repos:
+  # frip:begin tooling/pre-commit
+  # Checks for any language. The hooks that change line ends leave out files that
+  # come from elsewhere.
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+      - id: check-case-conflict
+      - id: check-json
+      - id: check-merge-conflict
+      - id: check-symlinks
+      - id: check-toml
+      - id: check-vcs-permalinks
+      - id: check-xml
+      - id: check-yaml
+      - id: destroyed-symlinks
+      - id: detect-private-key
+      - id: end-of-file-fixer
+        exclude: ^\.(agents|claude)/
+      - id: fix-byte-order-marker
+        exclude: ^\.(agents|claude)/
+      - id: mixed-line-ending
+        exclude: ^\.(agents|claude)/
+      - id: trailing-whitespace
+        exclude: ^\.(agents|claude)/
+  - repo: https://github.com/pre-commit/pygrep-hooks
+    rev: v1.10.0
+    hooks:
+      - id: text-unicode-replacement-char
+  # frip:end tooling/pre-commit
   # --- Generic (all languages) ---
   - repo: meta
     hooks:
