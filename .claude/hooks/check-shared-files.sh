@@ -1,15 +1,13 @@
 #!/usr/bin/env bash
-# Refuse an edit to a file that frip shares between repositories.
+# Remind the agent, at an edit to a file that frip shares between repositories.
 #
 # The section "Files shared through frip" of .agents/rules/common.md says how to
 # work with them. This looks at the units under `synced` in the .fripouille.yml
 # of the repository that holds the file, whatever folder the session is in.
 #
-# An edit goes through on a branch made for it, [<issue>-]<type>-frip-<slug>,
-# and on frip's own frip/… branches. It also goes through when this cannot tell:
-# without jq, git or a .fripouille.yml.
-#
-# It is a guard rail: it does not see a file written through Bash.
+# The edit goes through, on any branch. This says nothing when it cannot tell:
+# without jq, git or a .fripouille.yml. It does not see a file written through
+# Bash.
 #
 # It runs on macOS's bash 3.2.
 set -o pipefail
@@ -28,10 +26,6 @@ ROOT=$(git -C "$DIR" rev-parse --show-toplevel 2>/dev/null) || exit 0
 [[ -f "$ROOT/.fripouille.yml" ]] || exit 0
 REL="$(cd "$DIR" && pwd -P)/$REST" # as git has ROOT, with no links
 REL="${REL#"$ROOT"/}"
-
-BRANCH=$(git -C "$ROOT" symbolic-ref --short -q HEAD)
-OWN_BRANCH='^([0-9]+-)?[a-z]+-frip-.'
-[[ "$BRANCH" == frip/* || "$BRANCH" =~ $OWN_BRANCH ]] && exit 0
 
 # in_skill <name>: is it in the skill, or in the link to it?
 in_skill() {
@@ -54,7 +48,19 @@ holds() {
         infra/.gitignore | infra/README.md | .github/workflows/terraform.yml) return 0 ;;
       esac
       ;;
+    github/release-extension) [[ "$REL" == .github/scripts/release-extension.sh ]] && return 0 ;;
+    github/release-python) [[ "$REL" == .github/scripts/release-python.sh ]] && return 0 ;;
+    github/release-swift) [[ "$REL" == .github/scripts/release-swift || "$REL" == .github/scripts/release-swift/* ]] && return 0 ;;
     github/release-go) [[ "$REL" == .github/workflows/release.yml ]] && return 0 ;;
+    tooling/swiftlint) [[ "$REL" == "${2%swiftlint.shared.yml}Tests/.swiftlint.yml" ]] && return 0 ;;
+    tooling/browser-extension)
+      local folder="${2%eslint.extension.js}"
+      [[ "$REL" == "$folder"* ]] || return 1
+      case "${REL#"$folder"}" in
+        vitest.extension.js | vitest.extension.d.ts | svelte.config.js | .prettierrc.json) return 0 ;;
+        tests/setup/fake-browser.setup.ts | tests/setup/testing-library.setup.ts) return 0 ;;
+      esac
+      ;;
     github/retry) [[ "$REL" == .github/scripts/retry-without-runner.sh ]] && return 0 ;;
     agents/common)
       case "$REL" in
@@ -74,23 +80,46 @@ holds() {
   return 1
 }
 
-deny() {
+remind() {
   local own
+  local what="$REL is shared between repositories by frip ($1)."
+  local change="Change the shared file only if"
   case "$1" in
+    tooling/gitignore | tooling/pre-commit)
+      what="Some lines of $REL are shared between repositories by frip ($1): those between \"# frip:begin $1\" and \"# frip:end $1\"."
+      own="The other lines are this repository's own, to change freely."
+      change="Change a line between the markers, or a marker, only if"
+      ;;
+    tooling/dependabot)
+      what="Some lines of $REL are written by frip for this repository ($1): those between \"# frip:begin $1\" and \"# frip:end $1\"."
+      own="The other lines are this repository's own. An entry there wins over the one in the block for the same ecosystem and directory: put other settings in it, and frip update takes frip's out."
+      change="Change a line between the markers, which frip update would write again, or a marker, only if"
+      ;;
     make/*) own="A target or setting of this repository's own goes in the Makefile beside the mk folder: settings above the include lines, targets below them." ;;
     github/settings) own="This repository's own settings go in infra/main.tf." ;;
+    tooling/ruff) own="This repository's own ruff settings go in the .ruff.toml or ruff.toml beside it, which extends it." ;;
+    tooling/swiftlint) own="This repository's own SwiftLint settings go in the .swiftlint.yml beside it, which has it as its parent." ;;
+    tooling/typescript) own="This repository's own compiler options go in the tsconfig.json beside it, which extends it." ;;
+    tooling/eslint) own="This repository's own ESLint rules go in the eslint.config.js beside it, which imports it." ;;
+    tooling/browser-extension) own="This repository's own rules go in its eslint.config.js, and its own test settings in its vitest.config.ts: they import the shared ones." ;;
+    tooling/swift-format) own="The file is the same in every Swift repository. An exception goes in the code, as // swift-format-ignore with a reason." ;;
+    tooling/*) own="An exception goes in the code, such as //nolint with a reason in Go." ;;
+    github/ci-*) own="What only this repository needs to be checked goes in a target that make qa depends on, and a program the checks need in .github/scripts/ci-setup.sh." ;;
+    github/pr-template) own="The template is the same in every repository." ;;
     github/*) own="What only this repository needs goes in another workflow." ;;
     *) own="What only this repository needs goes in its AGENTS.md, which wins over the shared rules, or in a skill or hook with another name." ;;
   esac
-  jq -nc --arg file "$REL" --arg unit "$1" --arg own "$own" --arg branch "chore-frip-${1/\//-}" '{
+  jq -nc --arg what "$what" --arg own "$own" --arg change "$change" '{
     hookSpecificOutput: {
       hookEventName: "PreToolUse",
-      permissionDecision: "deny",
-      permissionDecisionReason: ("\($file) is shared between repositories by frip (\($unit)), so it is not changed as part of other work. \($own) If every repository should get the change, propose it to the user. Only once they agree, make it in a pull request of its own, on a branch such as \($branch), where this edit is allowed. See \"Files shared through frip\" in .agents/rules/common.md.")
+      additionalContext: ("\($what) \($own) \($change) the user agreed to a change for every repository. If they did not, undo this edit. See \"Files shared through frip\" in .agents/rules/common.md.")
     }
   }'
   exit 0
 }
+
+# This block has no version, so it is not under `synced`.
+[[ "$REL" == .github/dependabot.yml ]] && grep -q '# frip:begin tooling/dependabot' "$FILE" 2>/dev/null && remind tooling/dependabot
 
 # Each unit's key comes before its path, on the same line or on one below.
 KEY='^[[:space:]]+"?([a-z]+/[A-Za-z0-9_-]+)"?:'
@@ -105,7 +134,7 @@ while IFS= read -r line || [[ -n "$line" ]]; do
   $synced || continue
   [[ "$line" =~ $KEY ]] && unit="${BASH_REMATCH[1]}"
   if [[ -n "$unit" && "$line" =~ $MAIN ]]; then
-    holds "$unit" "${BASH_REMATCH[1]}" && deny "$unit"
+    holds "$unit" "${BASH_REMATCH[1]}" && remind "$unit"
     unit=""
   fi
 done <"$ROOT/.fripouille.yml"
