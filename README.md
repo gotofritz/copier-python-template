@@ -2,6 +2,9 @@
 
 A modern [Copier](https://github.com/copier-org/copier) template for scaffolding Python packages and applications with best practices built-in.
 
+- [User guide](docs/user-guide.md): how to install and use it
+- [Developer guide](docs/developer-guide.md): how to set it up, and how it is built
+
 ## 🎁 Features
 
 - 📦 **Modern Python packaging** using [UV](https://github.com/astral-sh/uv) for lightning-fast dependency management
