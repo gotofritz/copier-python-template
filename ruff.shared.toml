@@ -1,0 +1,147 @@
+# The rules of every Python repository. frip shares this file between
+# repositories: what one does differently goes in its own .ruff.toml, which
+# extends this one.
+
+# Exclude a variety of commonly ignored directories.
+exclude = [
+  ".bzr",
+  ".direnv",
+  ".eggs",
+  ".git",
+  ".git-rewrite",
+  ".hg",
+  ".ipynb_checkpoints",
+  ".nox",
+  ".pants.d",
+  ".pyenv",
+  ".pytest_cache",
+  ".pytype",
+  ".ruff_cache",
+  ".svn",
+  ".tox",
+  ".venv",
+  ".vscode",
+  "__pypackages__",
+  "_build",
+  "buck-out",
+  "build",
+  "dist",
+  "node_modules",
+  "site-packages",
+  "venv"
+]
+# Same as Black.
+line-length = 100
+indent-width = 4
+
+[format]
+# Like Black, use double quotes for strings.
+quote-style = "double"
+# Like Black, indent with spaces, rather than tabs.
+indent-style = "space"
+# Like Black, respect magic trailing commas.
+skip-magic-trailing-comma = false
+# Like Black, automatically detect the appropriate line ending.
+line-ending = "auto"
+# Enable auto-formatting of code examples in docstrings. Markdown,
+# reStructuredText code/literal blocks and doctests are all supported.
+#
+# This is currently disabled by default, but it is planned for this
+# to be opt-out in the future.
+docstring-code-format = false
+# Set the line length limit used when formatting code snippets in
+# docstrings.
+#
+# This only has an effect when the `docstring-code-format` setting is
+# enabled.
+docstring-code-line-length = "dynamic"
+
+[lint]
+select = [
+  # flake8-builtins
+  "A",
+  # Airflow. The rules of a framework find nothing where it is not used
+  "AIR",
+  # flake8-bugbear
+  "B",
+  # flake8-blind-except
+  "BLE",
+  # pyflake8-unused-arguments-arg
+  "ARG",
+  # Enables some of the less annoying pydocstyle rules
+  "D102",
+  "D103",
+  "D105",
+  "D201",
+  "D202",
+  "D204",
+  "D205",
+  "D207",
+  "D208",
+  "D209",
+  "D210",
+  "D211",
+  "D212",
+  "D214",
+  "D215",
+  "D300",
+  "D402",
+  "D403",
+  "D405",
+  "D406",
+  "D414",
+  "D417",
+  "D419",
+  # flake8-django
+  "DJ",
+  # flake8-datetimez
+  "DTZ",
+  # Enable a subset of the pycodestyle (`E`) codes
+  "E4",
+  "E7",
+  "E9",
+  # eradicate
+  "ERA",
+  # flake8-executable
+  "EXE",
+  # FastAPI
+  "FAST",
+  # flynt, convert all to f-strings
+  "FLY",
+  # Enable Pyflakes
+  "F",
+  # Enable Isort
+  "I",
+  # flake8-implicit-str-concat
+  "ISC",
+  # pep8-naming
+  "N",
+  # Enable Perflint
+  "PERF",
+  # Enable pygrep-hooks
+  "PGH",
+  # flake8-use-pathlib, replaces by pathlib module when possible
+  "PTH",
+  # Enable Ruff Specific
+  "RUF",
+  # pyflake8-self-slf, simplifies
+  "SIM",
+  # Enable flake8-print
+  "T20",
+  # flake8-tidy-imports-tid
+  "TID",
+  # Enable Tryceratops
+  "TRY",
+  # Enforce : dict | None annotation instead of Optional[Dict]
+  "UP"
+]
+# Allow fix for all enabled rules (when `--fix`) is provided.
+fixable = ["ALL"]
+unfixable = []
+# Allow unused variables when underscore-prefixed.
+dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$"
+
+[lint.per-file-ignores]
+# pytest fixtures are requested by argument name for their side effects (`db`, `user`, ...),
+# so they are never referenced in the test body.
+"tests/**/*.py" = ["ARG001"]

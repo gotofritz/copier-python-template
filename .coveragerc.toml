@@ -1,0 +1,7 @@
+# coverage's settings. Read by coverage 7.13 and later.
+
+[report]
+exclude_also = ["if TYPE_CHECKING:"]
+
+[run]
+branch = true

@@ -1,5 +1,43 @@
-# Coverage.py
+# frip:begin tooling/gitignore
+# macOS and editors
+.DS_Store
+.idea/
+*.swp
+# Secrets and local settings
+.env
+.envrc
+.claude/settings.local.json
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+.coverage.*
 htmlcov/
+badge-out/
+# JavaScript
+node_modules/
+*.tsbuildinfo
+.eslintcache
+# Go
+*.coverprofile
+go.work
+go.work.sum
+# Swift
+.build/
+.swiftpm/
+xcuserdata/
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+# frip:end tooling/gitignore
+
+# Coverage.py
 reports/
 
 # cruft
@@ -13,54 +51,23 @@ reports/
 *.zip*
 data/
 
-# direnv
-.envrc
-
-# dotenv
-.env
-
-# Hypothesis
-.hypothesis/
-
 # Jupyter
 *.ipynb
 .ipynb_checkpoints/
 notebooks/
 
-# macOS
-.DS_Store
-
 # mypy (legacy)
 .dmypy.json
 .mypy_cache/
 
-# Node.js
-node_modules/
-
 # uv
-.venv/
 dist/
-
-# PyCharm
-.idea/
 
 # pyenv
 .python-version
 
 # pytest
-.pytest_cache/
-.coverage
 coverage/
-
-# Python
-__pycache__/
-*.py[cdo]
-
-# Ruff
-.ruff_cache/
-
-# Terraform
-.terraform/
 
 # VS Code
 /.vscode/*
