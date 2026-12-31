@@ -152,4 +152,8 @@ make qa
 
 What only one project needs goes in its `Makefile`, which also sets the paths to check and the lowest coverage accepted.
 
----
+## 🔗 Links
+
+- [Contributing](CONTRIBUTING.md): how to report a problem or send a change
+- [Changelog](https://github.com/gotofritz/copier-python-template/releases): what changed in each release
+- [License](LICENSE): MIT
