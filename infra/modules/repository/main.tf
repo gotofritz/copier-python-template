@@ -4,13 +4,22 @@
 # history; and no claude/ branches.
 
 locals {
-  # Pull requests are squash-merged, so the title becomes the commit: every
-  # repository with the shared check of titles (pr-title.yml) waits for it. Its
-  # job is looked up by name, since a check that never reports blocks every
-  # pull request.
-  title_check     = "Conventional Commit title"
-  has_title_check = can(regex("(?m)^ +name: ${local.title_check}\\s*$", file("${path.root}/../.github/workflows/pr-title.yml")))
-  required_checks = setunion(var.required_checks, local.has_title_check ? [local.title_check] : [])
+  # The checks of the shared workflows, which every repository with the file
+  # waits for: the title, since a squash merge makes it the commit, and the last
+  # job of each CI. A job is looked up by name, since a check that never reports
+  # blocks every pull request.
+  shared_checks = {
+    "pr-title.yml"      = "Conventional Commit title"
+    "ci-go.yml"         = "Go checks"
+    "ci-javascript.yml" = "JavaScript checks"
+    "ci-python.yml"     = "Python checks"
+    "ci-swift.yml"      = "Swift checks"
+  }
+  found_checks = [
+    for file, check in local.shared_checks : check
+    if can(regex("(?m)^ +name: ${check}\\s*$", file("${path.root}/../.github/workflows/${file}")))
+  ]
+  required_checks = setunion(var.required_checks, local.found_checks)
 }
 
 # As it is on GitHub now, for the check on its visibility below.

@@ -20,10 +20,10 @@ Correctness > passing tests > simplicity > existing patterns > minimal diffs.
 
 frip copies some files into several repositories. `.fripouille.yml` lists them under `synced`, by main file. With `mk/<name>.mk` goes `mk/<name>/`; with a skill, its folder; with `github/settings`, all of `infra/` except `main.tf` and `imports.tf`, and `terraform.yml`. You don't need frip or its repository to work here.
 
-- Never change a shared file, or `synced`, as part of other work.
+- Never change a shared file, or `synced`, unless the user agreed to that change.
 - Makefile: settings go above the `include` lines, own targets below them, each with a `## ` help text. Before you add a target, look in `make help` and in the settings at the top of `mk/*.mk`.
 - `qa: my-check`, without a recipe, adds to a shared target. A recipe would replace the shared one: ask first.
-- An improvement that every repository should get: propose it to the user. If they agree, make it in a PR of its own, on a branch such as `chore-frip-make-python`, and name no repository in it. Tell them to run `frip adopt make python --pr` after the merge.
+- An improvement that every repository should get: propose it to the user. If they agree, make it in the PR it belongs to, or in one of its own, and name no repository in it. Tell them to run `frip adopt make python --pr` after the merge.
 - Something shared is missing, such as a first Makefile: ask the user to run `frip setup make --pr`. Don't copy it from another repository.
 
 ## Commits
