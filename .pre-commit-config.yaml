@@ -24,6 +24,8 @@ repos:
       - id: check-json
       - id: check-merge-conflict
       - id: check-shebang-scripts-are-executable
+        # frip does not keep file modes: its workflows run these with bash
+        exclude: ^\.github/scripts/
       - id: check-symlinks
       - id: check-toml
       - id: check-vcs-permalinks
